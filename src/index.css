@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-canvas text-ink-soft;
+  background: radial-gradient(1200px 600px at 50% -10%, #14181f 0%, #0b0d10 55%);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  @apply border-line;
+}
+
+/* The phone-frame container that holds the PWA-style app */
+.app-frame {
+  @apply mx-auto w-full max-w-md min-h-screen relative;
+}
+
+/* numbers monospaced for that "financial truth" feel */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  @apply font-mono;
+}
+
+/* blurred teaser for locked paid surfaces (PRD §F7.3 — real blurred numbers) */
+.blurred {
+  filter: blur(7px);
+  user-select: none;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #1a1d24 25%, #232831 50%, #1a1d24 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  @apply rounded;
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes slideUp {
+  from { transform: translateY(24px); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
