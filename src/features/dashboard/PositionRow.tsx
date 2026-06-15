@@ -23,6 +23,9 @@ export function PositionRow({ position, locked }: { position: Position; locked?:
         </div>
         <p className="text-xs text-ink-muted mt-0.5">
           {position.qty} @ {inr(position.avgPrice, { decimals: 1 })} · {position.daysHeld}d
+          {!(position.thesis && position.thesis.trim().length >= 10) && (
+            <span className="ml-2 text-brand-soft">· ✍️ add why</span>
+          )}
         </p>
       </div>
       <div className="text-right">

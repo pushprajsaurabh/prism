@@ -10,19 +10,35 @@ import { useStore } from '@/state/store';
 import { entitlements } from '@/lib/entitlements';
 import { portfolioSummary, disciplineFromHistory } from '@/lib/analytics';
 import { inr, pnlColor, shortDate } from '@/lib/format';
-import { Badge, Card, SectionTitle, cx } from '@/components/ui';
+import { Badge, Button, Card, SectionTitle, cx } from '@/components/ui';
+import { useAddTrade } from '@/features/trades/AddTradeContext';
+import { ThesisNudge } from '@/features/trades/ThesisNudge';
 import { PositionRow } from './PositionRow';
 import { ClosedTradeRow } from './ClosedTradeRow';
 
 export function Dashboard() {
   const navigate = useNavigate();
-  const { pendingGateEvents, openPositions, closedPositions, needsReview, subscription, profile } = useStore();
+  const { pendingGateEvents, openPositions, closedPositions, needsReview, subscription, profile, hasBroker } =
+    useStore();
+  const { open: openAddTrade } = useAddTrade();
   const ent = entitlements(subscription.tier);
 
   // Journal Gate blocks the dashboard.
   useEffect(() => {
     if (pendingGateEvents.length > 0) navigate('/journal', { replace: true });
   }, [pendingGateEvents.length, navigate]);
+
+  // Fresh manual user with nothing logged yet (ask #6).
+  if (openPositions.length === 0 && closedPositions.length === 0) {
+    return (
+      <EmptyHome
+        name={profile.name}
+        hasBroker={hasBroker}
+        onAdd={() => openAddTrade({ mode: 'buy' })}
+        onConnect={() => navigate('/connect')}
+      />
+    );
+  }
 
   const summary = portfolioSummary(openPositions);
   const discipline = disciplineFromHistory(closedPositions);
@@ -33,6 +49,9 @@ export function Dashboard() {
   return (
     <div className="pb-4">
       <h1 className="text-2xl font-bold mt-3">Hi {profile.name || 'there'} 👋</h1>
+
+      {/* lightweight nudge for trades missing their "why" (ask #4) */}
+      <ThesisNudge />
 
       {/* portfolio truth header */}
       <Card className="mt-4 bg-gradient-to-br from-canvas-card to-canvas-raised">
@@ -126,6 +145,66 @@ export function Dashboard() {
         Closed {recentClosed.length ? shortDate(recentClosed[0].closedAt!) : ''} · figures estimated unless reconciled
       </p>
     </div>
+  );
+}
+
+function EmptyHome({
+  name,
+  hasBroker,
+  onAdd,
+  onConnect,
+}: {
+  name: string;
+  hasBroker: boolean;
+  onAdd: () => void;
+  onConnect: () => void;
+}) {
+  return (
+    <div className="pb-6">
+      <h1 className="text-2xl font-bold mt-3">Hi {name || 'there'} 👋</h1>
+      <p className="text-ink-muted text-sm mt-1">Let's log your first trade — that's where the truth begins.</p>
+
+      <Card className="mt-5 text-center bg-gradient-to-br from-canvas-card to-canvas-raised">
+        <div className="mx-auto h-14 w-14 rounded-2xl bg-brand/15 grid place-items-center text-brand text-2xl mb-3">
+          ◭
+        </div>
+        <p className="font-semibold">No trades yet</p>
+        <p className="text-sm text-ink-muted mt-1 leading-relaxed">
+          Add a buy or sell and Prism reveals its true cost — every charge, MTF interest, and a breakeven your broker
+          never shows.
+        </p>
+        <Button full className="mt-4" onClick={onAdd}>
+          ＋ Log my first trade
+        </Button>
+      </Card>
+
+      <div className="mt-4 space-y-2">
+        <Tip icon="📓" title="Journal the why" body="Each trade asks for a quick thesis — that's what powers your coaching." />
+        <Tip icon="📈" title="See true P&L" body="Net of brokerage, STT, GST and MTF interest — not the broker's gross number." />
+        <Tip icon="✦" title="Get coached" body="Once you've logged a few, Coach finds the patterns behind your wins and losses." />
+      </div>
+
+      {!hasBroker && (
+        <button
+          onClick={onConnect}
+          className="mt-5 w-full rounded-xl border border-dashed border-line py-3 text-sm text-ink-muted"
+        >
+          Rather not type it all? <span className="text-brand-soft font-semibold">Connect a broker →</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Tip({ icon, title, body }: { icon: string; title: string; body: string }) {
+  return (
+    <Card className="flex gap-3 items-start">
+      <span className="text-lg leading-none mt-0.5">{icon}</span>
+      <div>
+        <p className="font-semibold text-sm">{title}</p>
+        <p className="text-xs text-ink-muted">{body}</p>
+      </div>
+    </Card>
   );
 }
 

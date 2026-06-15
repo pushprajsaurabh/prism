@@ -11,6 +11,7 @@ import { Import } from '@/features/dashboard/Import';
 import { Coach } from '@/features/coach/Coach';
 import { Upgrade } from '@/features/billing/Upgrade';
 import { JournalGate } from '@/features/journal/JournalGate';
+import { ConnectBroker } from '@/features/trades/ConnectBroker';
 
 /** A standalone (no bottom-nav) screen wrapped in the phone frame. */
 function Standalone({ children }: { children: React.ReactNode }) {
@@ -60,6 +61,16 @@ export default function App() {
       <Route path="/upgrade" element={<Standalone><Upgrade /></Standalone>} />
       <Route path="/methodology" element={<Standalone><Methodology /></Standalone>} />
       <Route path="/import" element={<Standalone><Import /></Standalone>} />
+      <Route
+        path="/connect"
+        element={
+          <RequireOnboarding>
+            <Standalone>
+              <ConnectBroker />
+            </Standalone>
+          </RequireOnboarding>
+        }
+      />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

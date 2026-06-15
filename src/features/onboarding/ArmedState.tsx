@@ -1,7 +1,7 @@
 /**
- * Empty-portfolio "Prism is armed" state (PRD J1.6).
- * For users with no holdings/trades — explains what happens on the next trade
- * and shows a sample True Cost Card on a demo position so value is legible.
+ * Empty-portfolio "Prism is ready" state (PRD J1.6).
+ * Reached when the user chose to enter trades manually (no broker). Explains the
+ * log-it-yourself loop and shows a sample True Cost Card so the value is legible.
  */
 import { useStore } from '@/state/store';
 import { Button, Card } from '@/components/ui';
@@ -34,10 +34,10 @@ export function ArmedState() {
         <div className="mx-auto h-16 w-16 rounded-2xl bg-brand/15 grid place-items-center text-brand text-2xl mb-4">
           ◭
         </div>
-        <h1 className="text-2xl font-bold">Prism is armed</h1>
+        <h1 className="text-2xl font-bold">Prism is ready</h1>
         <p className="mt-2 text-ink-muted text-sm">
-          No positions yet — that's fine. The moment you place your next trade on your broker, Prism captures it,
-          asks why you took it, and starts tracking its true cost.
+          You'll log trades yourself — it takes about 20 seconds each, and Prism handles the true cost, the
+          breakeven, and the coaching. Connect a broker anytime to make it automatic.
         </p>
       </div>
 
@@ -47,14 +47,19 @@ export function ArmedState() {
       <TrueCostCard position={DEMO} emphatic />
 
       <div className="mt-5 space-y-3 text-sm">
-        <Step n={1} title="You trade on your broker" body="Buy or sell on Kite or Dhan, as usual." />
-        <Step n={2} title="Prism detects it" body="We sync the fill and ask you to journal — in under a minute." />
-        <Step n={3} title="You see the truth" body="True P&L after every charge, plus weekly coaching on your patterns." />
+        <Step n={1} title="You log a trade" body="Tap ＋ and enter what you bought or sold. Buy, add, or sell — partial or full." />
+        <Step n={2} title="Prism asks why" body="A quick journal captures your thesis. Skippable — you can add it later." />
+        <Step n={3} title="You see the truth" body="True P&L after every charge, plus coaching on your patterns." />
+      </div>
+
+      <div className="mt-4 rounded-xl bg-brand/10 border border-brand/30 p-3 text-xs text-ink-muted">
+        Prefer automatic? Connect Zerodha or Dhan anytime from the home screen — <strong className="text-ink-soft">Dhan
+        needs no daily login</strong>.
       </div>
 
       <div className="flex-1" />
       <Button full className="mt-6" onClick={finishOnboarding}>
-        Take me in
+        Log my first trade
       </Button>
     </div>
   );

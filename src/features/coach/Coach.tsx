@@ -10,18 +10,25 @@ import { entitlements } from '@/lib/entitlements';
 import { getWeeklyDigest } from '@/api';
 import { byIdeaSource, byStrategy, chargesByCategory, disciplineFromHistory } from '@/lib/analytics';
 import { inr, inrShort, pnlColor } from '@/lib/format';
-import { Badge, Card, SectionTitle, cx } from '@/components/ui';
+import { Badge, Button, Card, SectionTitle, cx } from '@/components/ui';
+import { useAddTrade } from '@/features/trades/AddTradeContext';
 import type { WeeklyDigest } from '@/types';
 
 export function Coach() {
   const navigate = useNavigate();
   const { closedPositions, openPositions, subscription } = useStore();
+  const { open: openAddTrade } = useAddTrade();
   const ent = entitlements(subscription.tier);
   const [digest, setDigest] = useState<WeeklyDigest | null>(null);
 
   useEffect(() => {
     if (ent.ai) getWeeklyDigest().then(setDigest);
   }, [ent.ai]);
+
+  // Nothing journaled yet → introduce Coach instead of empty charts (ask #6).
+  if (closedPositions.length === 0) {
+    return <CoachIntro hasOpen={openPositions.length > 0} onAdd={() => openAddTrade({ mode: 'choose' })} />;
+  }
 
   const discipline = disciplineFromHistory(closedPositions);
   const ideaStats = byIdeaSource(closedPositions);
@@ -188,6 +195,58 @@ export function Coach() {
         <LockedCard onUpgrade={() => navigate('/upgrade')} preview="MTF interest ₹3,210 · STT ₹1,940 · Avoidable ≈ ₹2,100" />
       )}
     </div>
+  );
+}
+
+function CoachIntro({ hasOpen, onAdd }: { hasOpen: boolean; onAdd: () => void }) {
+  return (
+    <div className="pb-6">
+      <h1 className="text-2xl font-bold mt-3">Coach</h1>
+      <p className="text-ink-muted text-sm mt-1">Your private trading mirror — built entirely from your own trades.</p>
+
+      <Card className="mt-5 border-brand/30">
+        <div className="flex items-center gap-2 mb-2">
+          <span className="text-brand-soft text-lg">✦</span>
+          <p className="font-semibold">What Coach will show you</p>
+        </div>
+        <p className="text-sm text-ink-muted leading-relaxed">
+          {hasOpen
+            ? 'You have open positions — close a few (and journal them) and Coach starts finding your patterns.'
+            : 'Log and journal a handful of trades, and Coach turns them into honest feedback.'}
+        </p>
+      </Card>
+
+      <div className="mt-4 space-y-2">
+        <Feature icon="🧭" title="Where your edge comes from" body="True P&L split by idea source and strategy — which setups actually pay." />
+        <Feature icon="📊" title="Discipline score" body="A transparent score from stops set, journals on time, and plan adherence. Never a black box." />
+        <Feature icon="💸" title="Where your money goes" body="Charges and MTF interest broken down — and how much was avoidable by behavior." />
+        <Feature icon="🔍" title="AI post-mortems" body="A short, data-grounded reflection on each closed trade. It reflects your data — never advice." />
+      </div>
+
+      <Card className="mt-4 text-center">
+        <p className="text-sm font-semibold">Calibrating</p>
+        <p className="text-xs text-ink-muted mt-1">Coach needs ≥5 journaled trades to start. The sooner you log, the sooner it sharpens.</p>
+        <Button full className="mt-3" onClick={onAdd}>
+          ＋ Log a trade
+        </Button>
+      </Card>
+
+      <p className="text-center text-[11px] text-ink-muted mt-5">
+        Prism reflects your own journal and account data. It does not provide investment advice.
+      </p>
+    </div>
+  );
+}
+
+function Feature({ icon, title, body }: { icon: string; title: string; body: string }) {
+  return (
+    <Card className="flex gap-3 items-start">
+      <span className="text-lg leading-none mt-0.5">{icon}</span>
+      <div>
+        <p className="font-semibold text-sm">{title}</p>
+        <p className="text-xs text-ink-muted">{body}</p>
+      </div>
+    </Card>
   );
 }
 

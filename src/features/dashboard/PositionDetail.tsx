@@ -2,6 +2,7 @@
  * Position detail — full True Cost Card, thesis, lot/charge timeline, and (for
  * closed trades) the AI Post-Mortem trigger (PRD §F5.3).
  */
+import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '@/state/store';
 import { entitlements } from '@/lib/entitlements';
@@ -9,11 +10,15 @@ import { TrueCostCard } from '@/components/TrueCostCard';
 import { Badge, Button, Card, SectionTitle } from '@/components/ui';
 import { inr, shortDate } from '@/lib/format';
 import { PostMortemCard } from '@/features/coach/PostMortemCard';
+import { useAddTrade } from '@/features/trades/AddTradeContext';
+import { QuickThesisSheet } from '@/features/trades/QuickThesisSheet';
 
 export function PositionDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { allPositions, subscription } = useStore();
+  const { open: openAddTrade } = useAddTrade();
+  const [thesisOpen, setThesisOpen] = useState(false);
   const ent = entitlements(subscription.tier);
   const position = allPositions.find((p) => p.id === id);
 
@@ -27,6 +32,8 @@ export function PositionDetail() {
   }
 
   const isClosed = position.status === 'closed';
+  const needsThesis = !isClosed && !(position.thesis && position.thesis.trim().length >= 10);
+  const needsReflection = isClosed && !(position.reflection && position.reflection.trim().length >= 10);
 
   return (
     <div className="pb-6">
@@ -42,6 +49,36 @@ export function PositionDetail() {
       <div className="mt-4">
         <TrueCostCard position={position} locked={!ent.charges} onUpgrade={() => navigate('/upgrade')} />
       </div>
+
+      {/* manual actions on an open position (ask #2/#3) */}
+      {!isClosed && (
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <Button variant="secondary" onClick={() => openAddTrade({ mode: 'sell', positionId: position.id })}>
+            Log a sell
+          </Button>
+          <Button variant="secondary" onClick={() => openAddTrade({ mode: 'buy', symbol: position.symbol })}>
+            Add to position
+          </Button>
+        </div>
+      )}
+
+      {/* thesis-missing prompt (ask #4) */}
+      {(needsThesis || needsReflection) && (
+        <Card className="mt-4 border-brand/30 bg-brand/10" onClick={() => setThesisOpen(true)}>
+          <div className="flex items-center gap-2">
+            <span>✍️</span>
+            <div className="flex-1">
+              <p className="text-sm font-semibold">
+                {needsThesis ? 'This trade has no thesis yet' : 'No exit reflection yet'}
+              </p>
+              <p className="text-[11px] text-ink-muted">
+                Add the "why" in 20 seconds — it sharpens your coaching.
+              </p>
+            </div>
+            <span className="text-brand-soft text-sm font-semibold">Add →</span>
+          </div>
+        </Card>
+      )}
 
       {/* thesis & plan */}
       {position.thesis && (
@@ -116,6 +153,8 @@ export function PositionDetail() {
           )}
         </>
       )}
+
+      <QuickThesisSheet position={thesisOpen ? position : null} onClose={() => setThesisOpen(false)} />
     </div>
   );
 }

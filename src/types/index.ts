@@ -45,7 +45,7 @@ export type TradeEventType =
   | 'CONVERT_MTF_TO_CNC'
   | 'CONVERT_CNC_TO_MTF';
 
-export type JournalStatus = 'pending' | 'completed' | 'deferred';
+export type JournalStatus = 'pending' | 'completed' | 'deferred' | 'skipped';
 
 export interface TradeEvent {
   id: string;
@@ -66,6 +66,7 @@ export interface TradeEvent {
   retrospective?: boolean; // backfilled / pre-Prism
   needsReview?: boolean; // ambiguous diff — NEEDS_REVIEW queue
   deferredUntil?: string | null; // ISO; set when user defers once
+  manual?: boolean; // user-entered fill (no broker sync) — journaled inline, never blocks
 }
 
 // ---------- Journaling ----------
@@ -194,6 +195,7 @@ export interface Position {
   lots: Lot[];
   marginContributed?: number; // MTF: user's own margin; funded = cost - this
   daysHeld: number;
+  manual?: boolean; // created via manual entry rather than broker sync
   // For closed positions
   realizedGross?: number;
   // linkage / journal summary (denormalised onto position for analytics & post-mortem)

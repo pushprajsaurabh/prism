@@ -42,10 +42,13 @@ export function ConnectStep() {
 
         <button
           onClick={() => setOnboardingStage('syncing')}
-          className="w-full text-center text-xs text-ink-muted hover:text-ink-soft pt-2"
+          className="w-full text-center text-sm text-brand-soft font-semibold hover:text-brand pt-3"
         >
-          I don't have positions yet →
+          I'll enter trades manually →
         </button>
+        <p className="text-center text-[11px] text-ink-muted -mt-1">
+          No broker now — log trades yourself and connect anytime.
+        </p>
       </div>
 
       <div className="rounded-xl bg-canvas-raised border border-line p-3 text-xs text-ink-muted">

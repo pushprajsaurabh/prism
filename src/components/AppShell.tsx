@@ -4,6 +4,10 @@ import { useStore } from '@/state/store';
 import { relativeDay } from '@/lib/format';
 import { Badge, cx } from './ui';
 import { DemoControls } from './DemoControls';
+import { AddTradeProvider } from '@/features/trades/AddTradeContext';
+import { AddTradeFlow } from '@/features/trades/AddTradeFlow';
+import { AddTradeFab } from '@/features/trades/AddTradeFab';
+import { BrokerNudge } from '@/features/trades/BrokerNudge';
 
 const TABS = [
   { to: '/app', label: 'Home', icon: '◇', end: true },
@@ -13,12 +17,13 @@ const TABS = [
 ];
 
 export function AppShell() {
-  const { brokers, lastSyncedAt, subscription, pendingGateEvents } = useStore();
+  const { brokers, lastSyncedAt, subscription, pendingGateEvents, hasBroker } = useStore();
   const navigate = useNavigate();
   const zerodha = brokers.find((b) => b.broker === 'zerodha');
   const reloginNeeded = zerodha?.connectionHealth === 'relogin_needed';
 
   return (
+    <AddTradeProvider>
     <div className="app-frame pb-24">
       {/* top bar */}
       <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur border-b border-line px-4 py-3 flex items-center justify-between">
@@ -45,7 +50,9 @@ export function AppShell() {
         </div>
       </header>
 
-      {lastSyncedAt && (
+      {!hasBroker && <BrokerNudge />}
+
+      {lastSyncedAt && hasBroker && (
         <p className="px-4 pt-2 text-[11px] text-ink-muted">Last synced {relativeDay(lastSyncedAt)}</p>
       )}
 
@@ -78,7 +85,10 @@ export function AppShell() {
         ))}
       </nav>
 
+      <AddTradeFab />
+      <AddTradeFlow />
       <DemoControls />
     </div>
+    </AddTradeProvider>
   );
 }

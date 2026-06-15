@@ -6,9 +6,9 @@ export default {
       colors: {
         // Neutral, replaceable palette. Swap these tokens to restyle wholesale later.
         ink: {
-          DEFAULT: '#0f1115',
-          soft: '#1a1d24',
-          muted: '#6b7280',
+          DEFAULT: '#edf0f7',
+          soft: '#b8c5d8',
+          muted: '#7b8799',
         },
         canvas: {
           DEFAULT: '#0b0d10',

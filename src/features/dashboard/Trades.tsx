@@ -3,16 +3,33 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/state/store';
 import { entitlements } from '@/lib/entitlements';
-import { Badge, Card, cx } from '@/components/ui';
+import { Badge, Button, Card, cx } from '@/components/ui';
 import { inr } from '@/lib/format';
+import { useAddTrade } from '@/features/trades/AddTradeContext';
 import { PositionRow } from './PositionRow';
 import { ClosedTradeRow } from './ClosedTradeRow';
 
 export function Trades() {
   const navigate = useNavigate();
   const { openPositions, closedPositions, needsReview, subscription } = useStore();
+  const { open: openAddTrade } = useAddTrade();
   const ent = entitlements(subscription.tier);
   const [tab, setTab] = useState<'open' | 'closed'>('open');
+
+  if (openPositions.length === 0 && closedPositions.length === 0) {
+    return (
+      <div className="pb-4">
+        <h1 className="text-2xl font-bold mt-3">Trades</h1>
+        <Card className="mt-6 text-center">
+          <p className="font-semibold">No trades logged yet</p>
+          <p className="text-sm text-ink-muted mt-1">Log a buy or sell and it'll show up here, open and closed.</p>
+          <Button full className="mt-4" onClick={() => openAddTrade({ mode: 'choose' })}>
+            ＋ Log a trade
+          </Button>
+        </Card>
+      </div>
+    );
+  }
 
   const closed = ent.historyDays === Infinity
     ? closedPositions
@@ -24,7 +41,12 @@ export function Trades() {
 
   return (
     <div className="pb-4">
-      <h1 className="text-2xl font-bold mt-3">Trades</h1>
+      <div className="flex items-center justify-between mt-3">
+        <h1 className="text-2xl font-bold">Trades</h1>
+        <button onClick={() => openAddTrade({ mode: 'choose' })} className="text-sm text-brand-soft font-semibold">
+          ＋ Log a trade
+        </button>
+      </div>
 
       {needsReview.length > 0 && (
         <Card className="mt-4 border-warn/40 bg-warn/5">
