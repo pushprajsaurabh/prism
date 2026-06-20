@@ -33,7 +33,10 @@ export function RetroStep() {
               <span className="text-xs text-ink-muted">{p.qty} @ {inr(p.avgPrice, { decimals: 1 })}</span>
             </div>
             {done[p.id] ? (
-              <p className="text-sm text-pos flex items-center gap-2">✓ Thesis saved</p>
+              <p className="text-sm text-pos flex items-center gap-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Thesis saved
+              </p>
             ) : (
               <textarea
                 placeholder="Why did you buy this? (from memory)"

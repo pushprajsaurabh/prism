@@ -12,7 +12,6 @@ import { inr } from '@/lib/format';
 export function AhaStep() {
   const { openPositions, setOnboardingStage } = useStore();
 
-  // Choose the position where charges erode the most of the gross gain.
   const ranked = [...openPositions]
     .map((p) => {
       const b = computeCharges(p);
@@ -34,10 +33,12 @@ export function AhaStep() {
   const { p, t, b } = pick;
 
   return (
-    <div className="flex-1 flex flex-col px-6 pt-2 pb-8">
+    <div className="flex-1 flex flex-col px-6 pt-4 pb-8">
       <div className="mb-5">
-        <p className="text-brand-soft text-sm font-semibold uppercase tracking-wider">The number your broker hides</p>
-        <h1 className="text-2xl font-bold mt-1 leading-snug">
+        <p className="text-brand-soft text-xs font-semibold uppercase tracking-widest mb-2">
+          The number your broker hides
+        </p>
+        <h1 className="text-2xl font-bold leading-snug text-ink">
           Your {p.symbol} looks {t.gross >= 0 ? 'green' : 'red'}.
           <br />
           Here's what it actually is.
@@ -46,17 +47,18 @@ export function AhaStep() {
 
       <TrueCostCard position={p} emphatic />
 
-      <div className="mt-5 rounded-2xl bg-canvas-raised border border-line p-4 text-sm leading-relaxed">
-        On paper you're up <strong className="text-pos">{inr(t.gross, { sign: true })}</strong>. But{' '}
+      <div className="mt-5 rounded-2xl bg-canvas-elevated border border-line p-4 text-sm leading-relaxed text-ink-soft">
+        On paper you're up{' '}
+        <strong className="text-pos">{inr(t.gross, { sign: true })}</strong>.{' '}
         {b.interestAccrued ? (
           <>
-            <strong className="text-neg">{inr(b.interestAccrued)}</strong> of MTF interest has quietly accrued
+            But <strong className="text-neg">{inr(b.interestAccrued)}</strong> of MTF interest has quietly accrued
             (<span className="tabular">₹{b.interestPerDay}/day</span>), plus charges —
           </>
         ) : (
-          <>after all-in charges —</>
+          <>But after all-in charges —</>
         )}{' '}
-        so your <strong>true P&L is {inr(t.truePnl, { sign: true })}</strong>.
+        your <strong className="text-ink">true P&L is {inr(t.truePnl, { sign: true })}</strong>.
         {t.breakevenDrift ? (
           <> Your breakeven is <strong>{inr(t.breakeven, { decimals: 1 })}</strong> and rising{' '}
             <strong className="text-warn">{inr(t.breakevenDrift, { decimals: 2 })}/day</strong>.</>

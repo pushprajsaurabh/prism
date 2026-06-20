@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '@/state/store';
+import { ChevronLeft } from 'lucide-react';
 import { Button, Card, Sheet, cx } from '@/components/ui';
 import type { Broker } from '@/types';
 
@@ -26,7 +27,9 @@ export function ConnectBroker() {
 
   return (
     <div className="pt-4">
-      <button onClick={() => navigate(-1)} className="text-sm text-ink-muted">← Back</button>
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-ink-muted hover:text-ink-soft transition-colors focus-ring rounded">
+        <ChevronLeft size={14} />Back
+      </button>
       <h1 className="text-2xl font-bold mt-3">Connect your broker</h1>
       <p className="mt-1 text-ink-muted text-sm">
         Read-only. We never place orders or move money. We'll import your holdings and keep trades in sync from now on.
@@ -50,7 +53,7 @@ export function ConnectBroker() {
       </div>
 
       <div className="mt-4 rounded-xl bg-canvas-raised border border-line p-3 text-xs text-ink-muted">
-        🔒 Your free plan includes <strong>one</strong> broker. Connecting won't remove anything you've logged manually.
+        Your free plan includes <strong>one</strong> broker. Connecting won't remove anything you've logged manually.
       </div>
 
       <Sheet open={active === 'zerodha'} onClose={() => setActive(null)} title="Connecting Zerodha">
@@ -117,7 +120,7 @@ function BrokerCard({
 function Point({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex gap-2">
-      <span className="text-pos mt-0.5">✓</span>
+      <svg className="shrink-0 mt-0.5 text-pos" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
       <span>{children}</span>
     </li>
   );

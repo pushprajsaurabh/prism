@@ -35,7 +35,12 @@ export function SyncingStep() {
       <div className="relative h-16 w-16 mb-8">
         <div className="absolute inset-0 rounded-full border-2 border-line" />
         <div className="absolute inset-0 rounded-full border-2 border-brand border-t-transparent animate-spin" />
-        <div className="absolute inset-0 grid place-items-center text-brand text-xl">◭</div>
+        <div className="absolute inset-0 grid place-items-center">
+          <svg width="20" height="20" viewBox="0 0 22 22" fill="none" aria-hidden>
+            <polygon points="11,2 20,18 2,18" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinejoin="round" />
+            <line x1="11" y1="2" x2="11" y2="18" stroke="#818cf8" strokeWidth="1.5" opacity="0.7" />
+          </svg>
+        </div>
       </div>
       <h2 className="text-lg font-bold mb-6">Reading your account…</h2>
 
@@ -51,7 +56,9 @@ export function SyncingStep() {
                   done ? 'bg-pos text-canvas' : active ? 'bg-brand/30 text-brand-soft animate-pulse' : 'bg-canvas-raised text-ink-muted'
                 )}
               >
-                {done ? '✓' : '•'}
+                {done ? (
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                ) : '•'}
               </span>
               <span className={cx('text-sm', done ? 'text-ink-soft' : 'text-ink-muted')}>{label}</span>
             </div>

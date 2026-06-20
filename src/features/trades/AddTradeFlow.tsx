@@ -84,7 +84,7 @@ function FlowInner({ intent, onClose }: { intent: AddTradeIntent; onClose: () =>
     return (
       <div>
         <Header title="Log a trade" sub="Add it yourself — Prism does the rest." />
-        <div className="grid grid-cols-2 gap-3 mt-2">
+        <div className="grid grid-cols-2 gap-3 mt-3">
           <ChooseCard
             tone="pos"
             label="Buy"
@@ -94,7 +94,7 @@ function FlowInner({ intent, onClose }: { intent: AddTradeIntent; onClose: () =>
           <ChooseCard
             tone="neg"
             label="Sell"
-            sub={openPositions.length ? 'Trim or close a holding' : 'Nothing to sell yet'}
+            sub={openPositions.length ? 'Trim or close a holding' : 'Nothing open to sell'}
             disabled={openPositions.length === 0}
             onClick={() => setStep('sell')}
           />
@@ -195,16 +195,16 @@ function ChooseCard({
       disabled={disabled}
       onClick={onClick}
       className={cx(
-        'rounded-2xl border p-4 text-left transition',
+        'rounded-2xl border p-5 text-left transition-all duration-150 active:scale-[0.97] focus-ring',
         disabled
-          ? 'border-line bg-canvas-raised opacity-40 cursor-not-allowed'
+          ? 'border-line bg-canvas-elevated opacity-40 cursor-not-allowed'
           : tone === 'pos'
-            ? 'border-pos/40 bg-pos/10 hover:bg-pos/15'
-            : 'border-neg/40 bg-neg/10 hover:bg-neg/15'
+            ? 'border-pos/30 bg-pos-muted hover:border-pos/50 hover:bg-pos/15'
+            : 'border-neg/30 bg-neg-muted hover:border-neg/50 hover:bg-neg/15'
       )}
     >
-      <span className={cx('text-lg font-bold', tone === 'pos' ? 'text-pos' : 'text-neg')}>{label}</span>
-      <p className="text-xs text-ink-muted mt-1 leading-snug">{sub}</p>
+      <span className={cx('text-xl font-bold block mb-1', tone === 'pos' ? 'text-pos' : 'text-neg')}>{label}</span>
+      <p className="text-xs text-ink-muted leading-snug">{sub}</p>
     </button>
   );
 }
@@ -460,8 +460,10 @@ function DoneStep({
 
   return (
     <div className="text-center py-2">
-      <div className="mx-auto h-14 w-14 rounded-full bg-pos/15 grid place-items-center text-pos text-2xl mb-3">✓</div>
-      <h2 className="text-xl font-bold">
+      <div className="mx-auto h-14 w-14 rounded-full bg-pos-muted border border-pos/20 grid place-items-center mb-3">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2 className="text-xl font-bold text-ink">
         {symbol} {isExit ? 'closed & logged' : 'logged'}
       </h2>
 

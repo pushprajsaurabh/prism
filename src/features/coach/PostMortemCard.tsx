@@ -1,6 +1,7 @@
 /** AI Post-Mortem (PRD §F5.3) — on-demand, cached, rate-limited regeneration. */
 import { useState } from 'react';
 import { useStore } from '@/state/store';
+import { Sparkles, ThumbsUp, ThumbsDown } from 'lucide-react';
 import { Button, Card, cx } from '@/components/ui';
 import type { Position, PostMortem } from '@/types';
 
@@ -23,7 +24,8 @@ export function PostMortemCard({ position }: { position: Position }) {
           Let the coach contrast your thesis, exit, price path & charges against your history with this setup.
         </p>
         <Button full onClick={generate} disabled={loading}>
-          {loading ? 'Reading your history…' : '✦ Generate post-mortem'}
+          <Sparkles size={14} className="inline mr-1.5 -mt-0.5" />
+          {loading ? 'Reading your history…' : 'Generate post-mortem'}
         </Button>
       </Card>
     );
@@ -32,8 +34,8 @@ export function PostMortemCard({ position }: { position: Position }) {
   return (
     <Card className="border-brand/30">
       <div className="flex items-center gap-2 mb-3">
-        <span className="text-brand-soft">✦</span>
-        <span className="text-sm font-semibold">Coach post-mortem</span>
+        <Sparkles size={14} className="text-brand-soft" />
+        <span className="text-sm font-semibold text-ink">Coach post-mortem</span>
       </div>
       <div className="space-y-3">
         {cached.body.map((para, i) => (
@@ -48,11 +50,14 @@ export function PostMortemCard({ position }: { position: Position }) {
               key={r}
               onClick={() => setRating(r)}
               className={cx(
-                'h-8 w-8 rounded-full border text-sm',
-                rating === r ? 'bg-brand/20 border-brand' : 'border-line text-ink-muted'
+                'h-8 w-8 rounded-full border grid place-items-center transition-all focus-ring',
+                rating === r ? 'bg-brand/20 border-brand text-brand-soft' : 'border-line text-ink-muted hover:text-ink-soft'
               )}
             >
-              {r === 'up' ? '👍' : '👎'}
+              {r === 'up'
+                ? <ThumbsUp size={14} strokeWidth={1.75} />
+                : <ThumbsDown size={14} strokeWidth={1.75} />
+              }
             </button>
           ))}
         </div>

@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Clock, Eye, CheckCircle } from 'lucide-react';
 import { useStore } from '@/state/store';
 import { Badge, Button, Sheet, cx } from '@/components/ui';
 import { TrueCostCard } from '@/components/TrueCostCard';
@@ -26,7 +27,6 @@ export function JournalGate() {
   const [peek, setPeek] = useState(false);
   const startedAt = useRef(Date.now());
 
-  // queue is recomputed as events complete/defer; clamp index
   const queue = pendingGateEvents;
   const total = queue.length;
   const current = queue[Math.min(idx, total - 1)];
@@ -35,7 +35,6 @@ export function JournalGate() {
     startedAt.current = Date.now();
   }, [current?.id]);
 
-  // when nothing left to journal, release to dashboard
   useEffect(() => {
     if (total === 0 && !summaryFor) navigate('/app', { replace: true });
   }, [total, summaryFor, navigate]);
@@ -57,7 +56,7 @@ export function JournalGate() {
     if (data.kind === 'exit') {
       setSummaryFor({ event: current, position });
     } else {
-      setIdx(0); // queue shrinks; show next pending from top
+      setIdx(0);
     }
   }
 
@@ -67,7 +66,7 @@ export function JournalGate() {
     setIdx(0);
   }
 
-  // ----- closed-trade truth reward (the dopamine, PRD §F3.3) -----
+  // ----- closed-trade truth reward -----
   if (summaryFor) {
     return (
       <ClosedTradeSummary
@@ -81,7 +80,7 @@ export function JournalGate() {
     );
   }
 
-  // ----- inferred event: confirm the estimated price first (PRD §F2.2) -----
+  // ----- inferred event: confirm the estimated price first -----
   if (current.inferred) {
     return (
       <InferredConfirm
@@ -92,40 +91,54 @@ export function JournalGate() {
   }
 
   const isExit = current.type === 'EXIT_FULL' || current.type === 'EXIT_PARTIAL';
+  const currentIdx = Math.min(idx, total - 1);
 
   return (
-    <div className="app-frame min-h-screen flex flex-col">
-      {/* gate header */}
-      <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur border-b border-line px-5 py-3">
-        <div className="flex items-center justify-between mb-2">
-          <div className="flex items-center gap-2">
-            <span className="text-brand">◭</span>
-            <span className="font-semibold text-sm">Journal Gate</span>
+    <div className="app-frame min-h-screen flex flex-col bg-canvas">
+      {/* Gate header */}
+      <header className="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-line">
+        <div className="px-4 pt-4 pb-3">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden>
+                <polygon points="11,2 20,18 2,18" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinejoin="round" />
+                <line x1="11" y1="2" x2="11" y2="18" stroke="#818cf8" strokeWidth="1.5" opacity="0.6" />
+              </svg>
+              <span className="font-semibold text-sm text-ink">Journal</span>
+            </div>
+            <Badge tone="warn">
+              <Clock size={10} strokeWidth={2.5} />
+              {total} pending
+            </Badge>
           </div>
-          <Badge tone="warn">{total} pending</Badge>
+
+          {/* Progress bar */}
+          <div className="flex gap-1.5">
+            {queue.map((_, i) => (
+              <div
+                key={i}
+                className={cx(
+                  'h-1 flex-1 rounded-full transition-all duration-300',
+                  i < currentIdx ? 'bg-brand/40' : i === currentIdx ? 'bg-brand' : 'bg-line'
+                )}
+              />
+            ))}
+          </div>
+
+          <p className="text-[11px] text-ink-muted mt-2.5">
+            Dashboard unlocks once these are done. {currentIdx + 1} of {total}
+          </p>
         </div>
-        <div className="flex gap-1">
-          {queue.map((e, i) => (
-            <div
-              key={e.id}
-              className={cx('h-1 flex-1 rounded-full', i === Math.min(idx, total - 1) ? 'bg-brand' : 'bg-line')}
-            />
-          ))}
-        </div>
-        <p className="text-[11px] text-ink-muted mt-2">
-          Your dashboard & coach unlock once these are done. Journaling keeps your data honest.
-        </p>
       </header>
 
-      <div className="flex-1 px-5 py-5 overflow-y-auto no-scrollbar">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-xl font-bold">
-            {isExit ? 'Reflect on this exit' : current.type === 'ENTRY_ADD' ? 'You added to a position' : 'New trade — why?'}
-          </h1>
-          <span className="text-xs text-ink-muted">
-            {Math.min(idx + 1, total)} / {total}
-          </span>
-        </div>
+      <div className="flex-1 px-4 py-5 overflow-y-auto no-scrollbar">
+        <h1 className="text-xl font-bold text-ink mb-4">
+          {isExit
+            ? 'Reflect on this exit'
+            : current.type === 'ENTRY_ADD'
+              ? 'You added to a position'
+              : 'New trade — why?'}
+        </h1>
 
         {isExit ? (
           <ExitJournalForm event={current} position={position} onSubmit={handleSubmit} />
@@ -137,21 +150,26 @@ export function JournalGate() {
           />
         )}
 
-        <div className="mt-5 flex items-center justify-between">
+        <div className="mt-6 flex items-center justify-between">
           <button
             onClick={handleDefer}
             disabled={current.journalStatus === 'deferred'}
-            className="text-xs text-ink-muted hover:text-ink-soft disabled:opacity-40"
+            className="flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink-soft disabled:opacity-40 transition-colors focus-ring rounded"
           >
-            ⏱ Defer 24h — I need to think
+            <Clock size={12} strokeWidth={2} />
+            Defer 24h
           </button>
-          <button onClick={() => setPeek(true)} className="text-xs text-brand-soft">
-            Peek my positions
+          <button
+            onClick={() => setPeek(true)}
+            className="flex items-center gap-1.5 text-xs text-brand-soft hover:text-brand transition-colors focus-ring rounded"
+          >
+            <Eye size={12} strokeWidth={2} />
+            Peek positions
           </button>
         </div>
       </div>
 
-      {/* True Cost cards remain visible inside the gate */}
+      {/* True Cost peek sheet */}
       <Sheet open={peek} onClose={() => setPeek(false)} title="Your money is still working">
         <div className="space-y-3">
           {openPositions.slice(0, 3).map((p) => (
@@ -167,23 +185,26 @@ export function JournalGate() {
 function InferredConfirm({ event, onConfirm }: { event: TradeEvent; onConfirm: (price: number) => void }) {
   const [price, setPrice] = useState(String(event.price));
   return (
-    <div className="app-frame min-h-screen flex flex-col px-6 pt-10 pb-8">
-      <Badge tone="warn" className="self-start">Detected while you were away</Badge>
-      <h1 className="text-2xl font-bold mt-4">
+    <div className="app-frame min-h-screen flex flex-col px-4 pt-10 pb-8 bg-canvas">
+      <Badge tone="warn" className="self-start mb-4">
+        Detected while you were away
+      </Badge>
+      <h1 className="text-2xl font-bold text-ink">
         We think you sold {event.qty} {event.symbol}
       </h1>
-      <p className="mt-2 text-ink-muted text-sm">
+      <p className="mt-2 text-ink-muted text-sm leading-relaxed">
         Zerodha only exposes today's trades, so we inferred this from your holdings changing. Roughly what price
         did you sell at? You can fix it precisely later by importing your Console tradebook.
       </p>
 
-      <div className="mt-6 flex items-center rounded-xl bg-canvas-raised border border-line px-3">
-        <span className="text-ink-muted">₹</span>
+      <div className="mt-6 flex items-center rounded-2xl bg-canvas-card border border-line px-4 overflow-hidden">
+        <span className="text-ink-muted font-semibold">₹</span>
         <input
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           type="number"
-          className="flex-1 bg-transparent py-4 px-2 text-lg tabular outline-none"
+          inputMode="decimal"
+          className="flex-1 bg-transparent py-4 px-2 text-xl tabular outline-none text-ink"
         />
       </div>
       <p className="text-[11px] text-ink-muted mt-2">Estimated {inr(event.price, { decimals: 1 })} from avg-price algebra.</p>
@@ -193,7 +214,7 @@ function InferredConfirm({ event, onConfirm }: { event: TradeEvent; onConfirm: (
         Confirm — now reflect on it
       </Button>
       <Button full variant="ghost" className="mt-2" onClick={() => onConfirm(Number(price))}>
-        Import tradebook instead (2 min)
+        Import tradebook instead (2 min) →
       </Button>
     </div>
   );
@@ -209,7 +230,6 @@ function ClosedTradeSummary({
   position?: Position;
   onContinue: () => void;
 }) {
-  // Build a closed snapshot for the engine if the position isn't already closed.
   const snapshot: Position | undefined = position
     ? { ...position, status: 'closed', exitPrice: event.price, qty: event.qty }
     : undefined;
@@ -217,32 +237,33 @@ function ClosedTradeSummary({
   const truth = snapshot && breakdown ? computeTruePnl(snapshot, breakdown) : null;
 
   return (
-    <div className="app-frame min-h-screen flex flex-col px-6 pt-10 pb-8">
+    <div className="app-frame min-h-screen flex flex-col px-4 pt-10 pb-8 bg-canvas">
       <div className="text-center mb-6">
-        <div className="mx-auto h-14 w-14 rounded-full bg-pos/15 grid place-items-center text-pos text-2xl mb-3">
-          ✓
+        <div className="mx-auto h-16 w-16 rounded-full bg-pos-muted border border-pos/20 grid place-items-center mb-3">
+          <CheckCircle size={28} className="text-pos" strokeWidth={1.75} />
         </div>
-        <h1 className="text-2xl font-bold">{event.symbol} — closed & journaled</h1>
-        <p className="text-ink-muted text-sm mt-1">Here's the truth, instantly.</p>
+        <h1 className="text-2xl font-bold text-ink">{event.symbol} — closed</h1>
+        <p className="text-ink-muted text-sm mt-1">Journaled. Here's the truth.</p>
       </div>
 
       {truth && snapshot && breakdown ? (
-        <div className="rounded-2xl bg-canvas-card border border-line p-5 space-y-3">
-          <Row label="Gross realized" value={inr(truth.gross, { sign: true })} cls={pnlColor(truth.gross)} />
-          <Row label="Total charges" value={inr(-truth.charges)} cls="text-neg" />
-          {breakdown.interestAccrued ? (
-            <p className="text-[11px] text-ink-muted -mt-1">
-              incl. {inr(breakdown.interestAccrued)} MTF interest over {snapshot.daysHeld} days
-            </p>
-          ) : null}
-          <div className="border-t border-line pt-3 flex items-center justify-between">
-            <span className="font-semibold">True net P&L</span>
+        <div className="rounded-2xl bg-canvas-card border border-line p-5 space-y-0 divide-y divide-line">
+          <StatRow label="Gross realized" value={inr(truth.gross, { sign: true })} cls={pnlColor(truth.gross)} />
+          <StatRow label="Total charges" value={inr(-truth.charges)} cls="text-neg">
+            {breakdown.interestAccrued ? (
+              <p className="text-[11px] text-ink-muted mt-0.5">
+                incl. {inr(breakdown.interestAccrued)} MTF interest over {snapshot.daysHeld} days
+              </p>
+            ) : null}
+          </StatRow>
+          <div className="flex items-center justify-between pt-4 pb-1">
+            <span className="font-semibold text-ink">True net P&L</span>
             <span className={cx('tabular text-2xl font-bold', pnlColor(truth.truePnl))}>
               {inr(truth.truePnl, { sign: true })}
             </span>
           </div>
           {truth.chargesPctOfGross !== undefined && (
-            <div className="rounded-xl bg-canvas-raised p-3 text-sm">
+            <div className="rounded-xl bg-canvas-elevated p-3 text-sm mt-3">
               Charges ate <strong className="text-warn">{truth.chargesPctOfGross}%</strong> of your gross.
               <span className="text-ink-muted"> Held {snapshot.daysHeld} days.</span>
             </div>
@@ -253,18 +274,19 @@ function ClosedTradeSummary({
       )}
 
       <div className="flex-1" />
-      <Button full onClick={onContinue}>
-        Continue
-      </Button>
+      <Button full onClick={onContinue} className="mt-6">Continue</Button>
     </div>
   );
 }
 
-function Row({ label, value, cls }: { label: string; value: string; cls?: string }) {
+function StatRow({ label, value, cls, children }: { label: string; value: string; cls?: string; children?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between">
-      <span className="text-sm text-ink-muted">{label}</span>
-      <span className={cx('tabular text-base', cls)}>{value}</span>
+    <div className="py-3 first:pt-0">
+      <div className="flex items-center justify-between">
+        <span className="text-sm text-ink-muted">{label}</span>
+        <span className={cx('tabular text-base font-semibold', cls)}>{value}</span>
+      </div>
+      {children}
     </div>
   );
 }

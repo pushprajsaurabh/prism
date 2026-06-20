@@ -1,4 +1,4 @@
-/** Shared UI primitives — intentionally simple & neutral; restyle later. */
+/** Shared UI primitives — premium dark design system for Prism. */
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export function cx(...parts: (string | false | null | undefined)[]): string {
@@ -10,17 +10,30 @@ export function Card({
   children,
   className,
   onClick,
+  accent,
 }: {
   children: ReactNode;
   className?: string;
   onClick?: () => void;
+  accent?: 'brand' | 'pos' | 'neg' | 'warn';
 }) {
+  const accentBorder: Record<string, string> = {
+    brand: 'border-brand/25 bg-brand/[0.03]',
+    pos: 'border-pos/25 bg-pos/[0.03]',
+    neg: 'border-neg/25 bg-neg/[0.03]',
+    warn: 'border-warn/25 bg-warn/[0.04]',
+  };
   return (
     <div
       onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && onClick() : undefined}
       className={cx(
-        'rounded-2xl bg-canvas-card border border-line p-4',
-        onClick && 'cursor-pointer active:scale-[0.99] transition',
+        'rounded-2xl bg-canvas-card border p-4',
+        accent ? accentBorder[accent] : 'border-line',
+        onClick && 'cursor-pointer active:scale-[0.975] transition-transform duration-100 focus-ring',
+        'shadow-card',
         className
       )}
     >
@@ -33,21 +46,28 @@ export function Card({
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   full?: boolean;
+  size?: 'sm' | 'md';
   children: ReactNode;
 };
 
-export function Button({ variant = 'primary', full, className, children, ...rest }: ButtonProps) {
+export function Button({ variant = 'primary', full, size = 'md', className, children, ...rest }: ButtonProps) {
   const variants: Record<string, string> = {
-    primary: 'bg-brand text-white hover:bg-brand-dim disabled:opacity-40',
-    secondary: 'bg-canvas-raised text-ink-soft border border-line hover:border-brand-soft',
-    ghost: 'text-ink-muted hover:text-ink-soft',
-    danger: 'bg-neg/15 text-neg border border-neg/30 hover:bg-neg/25',
+    primary: 'bg-brand text-white hover:bg-brand-dim active:bg-brand-dim disabled:opacity-40 shadow-glow',
+    secondary: 'bg-canvas-elevated text-ink-soft border border-line hover:border-brand/40 active:bg-canvas-raised',
+    ghost: 'text-ink-muted hover:text-ink-soft active:text-ink',
+    danger: 'bg-neg-muted text-neg border border-neg/30 hover:bg-neg/20 active:bg-neg/25',
+  };
+  const sizes: Record<string, string> = {
+    sm: 'px-3 py-2 text-xs',
+    md: 'px-4 py-3 text-sm',
   };
   return (
     <button
       className={cx(
-        'rounded-xl px-4 py-3 text-sm font-semibold transition disabled:cursor-not-allowed',
+        'rounded-xl font-semibold transition-all duration-150 disabled:cursor-not-allowed focus-ring',
+        'active:scale-[0.975]',
         variants[variant],
+        sizes[size],
         full && 'w-full',
         className
       )}
@@ -69,17 +89,17 @@ export function Badge({
   className?: string;
 }) {
   const tones: Record<string, string> = {
-    neutral: 'bg-canvas-raised text-ink-muted',
-    pos: 'bg-pos/15 text-pos',
-    neg: 'bg-neg/15 text-neg',
-    warn: 'bg-warn/15 text-warn',
-    brand: 'bg-brand/15 text-brand-soft',
-    mtf: 'bg-warn/15 text-warn',
+    neutral: 'bg-canvas-elevated text-ink-muted border-line border',
+    pos: 'bg-pos-muted text-pos border border-pos/20',
+    neg: 'bg-neg-muted text-neg border border-neg/20',
+    warn: 'bg-warn-muted text-warn border border-warn/20',
+    brand: 'bg-brand-glow text-brand-soft border border-brand/20',
+    mtf: 'bg-warn-muted text-warn border border-warn/20',
   };
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide',
+        'inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
         tones[tone],
         className
       )}
@@ -93,19 +113,19 @@ export function Badge({
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex items-center justify-between mb-3 mt-6">
-      <h2 className="text-sm font-semibold text-ink-muted uppercase tracking-wider">{children}</h2>
+      <h2 className="text-[11px] font-semibold text-ink-muted uppercase tracking-widest">{children}</h2>
       {action}
     </div>
   );
 }
 
-// ---------- Estimate affordance (the ≈ → methodology) ----------
+// ---------- Estimate affordance ----------
 export function EstimateTag({ onClick }: { onClick?: () => void }) {
   return (
     <button
       onClick={onClick}
       title="Estimated — tap for methodology"
-      className="inline-flex items-center text-[11px] text-ink-muted hover:text-brand-soft align-middle"
+      className="inline-flex items-center text-[11px] text-ink-muted hover:text-brand-soft align-middle focus-ring rounded"
     >
       ≈
     </button>
@@ -127,10 +147,10 @@ export function Sheet({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal>
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="relative w-full max-w-md max-h-[88vh] overflow-y-auto no-scrollbar bg-canvas-card rounded-t-3xl border-t border-line p-5 pb-8 animate-[slideUp_.2s_ease]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        {title && <h3 className="text-lg font-bold mb-3">{title}</h3>}
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto no-scrollbar bg-canvas-card rounded-t-3xl border-t border-x border-line/60 p-5 pb-8 animate-slideUp shadow-card">
+        <div className="mx-auto mb-5 h-1 w-10 rounded-full bg-line" />
+        {title && <h3 className="text-lg font-bold mb-4">{title}</h3>}
         {children}
       </div>
     </div>
@@ -144,7 +164,10 @@ export function ProgressDots({ total, current }: { total: number; current: numbe
       {Array.from({ length: total }).map((_, i) => (
         <div
           key={i}
-          className={cx('h-1.5 rounded-full transition-all', i === current ? 'w-6 bg-brand' : 'w-1.5 bg-line')}
+          className={cx(
+            'h-1 rounded-full transition-all duration-300',
+            i === current ? 'w-8 bg-brand' : i < current ? 'w-2 bg-brand/40' : 'w-2 bg-line'
+          )}
         />
       ))}
     </div>
@@ -159,7 +182,6 @@ export function PillGroup<T extends string>({
   multi,
 }: {
   options: { value: T; label: string }[] | T[];
-  /** loose string(s) so callers can pass `value ?? ''` without widening T */
   value: string | string[];
   onChange: (v: T) => void;
   multi?: boolean;
@@ -173,10 +195,10 @@ export function PillGroup<T extends string>({
           key={o.value}
           onClick={() => onChange(o.value)}
           className={cx(
-            'rounded-full px-3 py-1.5 text-sm font-medium border transition',
+            'rounded-full px-3.5 py-2 text-sm font-medium border transition-all duration-150 focus-ring',
             isActive(o.value)
-              ? 'bg-brand/20 border-brand text-brand-soft'
-              : 'bg-canvas-raised border-line text-ink-muted hover:border-brand-soft'
+              ? 'bg-brand/15 border-brand/50 text-brand-soft'
+              : 'bg-canvas-elevated border-line text-ink-muted hover:border-brand/30 hover:text-ink-soft'
           )}
         >
           {o.label}
@@ -189,16 +211,49 @@ export function PillGroup<T extends string>({
 // ---------- Stars (conviction) ----------
 export function Stars({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   return (
-    <div className="flex gap-1.5">
+    <div className="flex gap-2">
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           onClick={() => onChange(n)}
-          className={cx('text-2xl transition', n <= value ? 'text-brand' : 'text-line')}
+          className={cx(
+            'w-8 h-8 rounded-lg flex items-center justify-center text-lg transition-all duration-150 focus-ring',
+            n <= value
+              ? 'bg-brand/20 text-brand-soft scale-110'
+              : 'bg-canvas-elevated text-ink-subtle hover:text-ink-muted'
+          )}
         >
           ●
         </button>
       ))}
+    </div>
+  );
+}
+
+// ---------- Section divider ----------
+export function Divider({ className }: { className?: string }) {
+  return <div className={cx('h-px bg-line', className)} />;
+}
+
+// ---------- Stat row (label + value) ----------
+export function StatRow({
+  label,
+  value,
+  valueClass,
+  sub,
+}: {
+  label: string;
+  value: string;
+  valueClass?: string;
+  sub?: string;
+}) {
+  return (
+    <div className="flex items-center justify-between py-2.5">
+      <div>
+        <span className="text-sm text-ink-muted">{label}</span>
+        {sub && <p className="text-[11px] text-ink-subtle mt-0.5">{sub}</p>}
+      </div>
+      <span className={cx('tabular text-sm font-semibold', valueClass)}>{value}</span>
     </div>
   );
 }

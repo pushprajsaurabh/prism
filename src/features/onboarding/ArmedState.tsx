@@ -31,8 +31,12 @@ export function ArmedState() {
   return (
     <div className="flex-1 flex flex-col px-6 pt-4 pb-8">
       <div className="text-center mb-6">
-        <div className="mx-auto h-16 w-16 rounded-2xl bg-brand/15 grid place-items-center text-brand text-2xl mb-4">
-          ◭
+        <div className="mx-auto h-16 w-16 rounded-2xl bg-brand/10 border border-brand/20 grid place-items-center mb-4">
+          <svg width="30" height="30" viewBox="0 0 22 22" fill="none" aria-hidden>
+            <polygon points="11,2 20,18 2,18" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinejoin="round" />
+            <line x1="11" y1="2" x2="11" y2="18" stroke="#818cf8" strokeWidth="1.5" opacity="0.6" />
+            <line x1="11" y1="18" x2="6" y2="10" stroke="#818cf8" strokeWidth="1" opacity="0.4" />
+          </svg>
         </div>
         <h1 className="text-2xl font-bold">Prism is ready</h1>
         <p className="mt-2 text-ink-muted text-sm">
@@ -47,7 +51,7 @@ export function ArmedState() {
       <TrueCostCard position={DEMO} emphatic />
 
       <div className="mt-5 space-y-3 text-sm">
-        <Step n={1} title="You log a trade" body="Tap ＋ and enter what you bought or sold. Buy, add, or sell — partial or full." />
+        <Step n={1} title="You log a trade" body="Tap + and enter what you bought or sold. Buy, add, or sell — partial or full." />
         <Step n={2} title="Prism asks why" body="A quick journal captures your thesis. Skippable — you can add it later." />
         <Step n={3} title="You see the truth" body="True P&L after every charge, plus coaching on your patterns." />
       </div>

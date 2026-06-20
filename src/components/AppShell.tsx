@@ -1,5 +1,6 @@
-/** App shell: top connection/trial bar, routed content, bottom tab nav. */
+/** App shell: sticky header, routed content, bottom tab nav with proper SVG icons. */
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, ArrowLeftRight, Sparkles, CircleUser, Wifi, WifiOff, RotateCcw } from 'lucide-react';
 import { useStore } from '@/state/store';
 import { relativeDay } from '@/lib/format';
 import { Badge, cx } from './ui';
@@ -10,10 +11,10 @@ import { AddTradeFab } from '@/features/trades/AddTradeFab';
 import { BrokerNudge } from '@/features/trades/BrokerNudge';
 
 const TABS = [
-  { to: '/app', label: 'Home', icon: '◇', end: true },
-  { to: '/app/trades', label: 'Trades', icon: '⇄', end: false },
-  { to: '/app/coach', label: 'Coach', icon: '✦', end: false },
-  { to: '/app/account', label: 'You', icon: '◉', end: false },
+  { to: '/app', label: 'Home', Icon: LayoutDashboard, end: true },
+  { to: '/app/trades', label: 'Trades', Icon: ArrowLeftRight, end: false },
+  { to: '/app/coach', label: 'Coach', Icon: Sparkles, end: false },
+  { to: '/app/account', label: 'You', Icon: CircleUser, end: false },
 ];
 
 export function AppShell() {
@@ -24,71 +25,135 @@ export function AppShell() {
 
   return (
     <AddTradeProvider>
-    <div className="app-frame pb-24">
-      {/* top bar */}
-      <header className="sticky top-0 z-30 bg-canvas/85 backdrop-blur border-b border-line px-4 py-3 flex items-center justify-between">
-        <button onClick={() => navigate('/app')} className="flex items-center gap-2">
-          <span className="text-brand text-lg font-bold">◭</span>
-          <span className="font-bold tracking-tight">Prism</span>
-        </button>
-        <div className="flex items-center gap-2">
-          {subscription.tier === 'trial' && (
-            <Badge tone="brand">Trial · day {subscription.trialDay}/{subscription.trialLengthDays}</Badge>
-          )}
-          {subscription.tier === 'free' && <Badge tone="neutral">Free</Badge>}
-          {subscription.tier === 'pro' && <Badge tone="pos">Pro</Badge>}
+      <div className="app-frame pb-20">
+        {/* Top header */}
+        <header className="sticky top-0 z-30 bg-canvas/80 backdrop-blur-md border-b border-line px-4 py-3 flex items-center justify-between">
           <button
-            onClick={() => navigate('/app/account')}
-            className={cx(
-              'flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold',
-              reloginNeeded ? 'bg-warn/15 text-warn' : 'bg-pos/15 text-pos'
-            )}
+            onClick={() => navigate('/app')}
+            className="flex items-center gap-2.5 focus-ring rounded-lg px-1"
           >
-            <span className={cx('h-1.5 w-1.5 rounded-full', reloginNeeded ? 'bg-warn' : 'bg-pos')} />
-            {reloginNeeded ? 'Re-login' : zerodha ? 'Synced' : 'No broker'}
+            <PrismLogo />
+            <span className="font-bold tracking-tight text-ink">Prism</span>
           </button>
-        </div>
-      </header>
 
-      {!hasBroker && <BrokerNudge />}
+          <div className="flex items-center gap-2">
+            {subscription.tier === 'trial' && (
+              <Badge tone="brand">Trial · {subscription.trialDay}d</Badge>
+            )}
+            {subscription.tier === 'free' && <Badge tone="neutral">Free</Badge>}
+            {subscription.tier === 'pro' && <Badge tone="pos">Pro</Badge>}
 
-      {lastSyncedAt && hasBroker && (
-        <p className="px-4 pt-2 text-[11px] text-ink-muted">Last synced {relativeDay(lastSyncedAt)}</p>
-      )}
+            <SyncPill reloginNeeded={reloginNeeded} hasBroker={hasBroker} onClick={() => navigate('/app/account')} />
+          </div>
+        </header>
 
-      <main className="px-4 pt-2">
-        <Outlet />
-      </main>
+        {!hasBroker && <BrokerNudge />}
 
-      {/* bottom nav */}
-      <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-canvas/90 backdrop-blur border-t border-line flex">
-        {TABS.map((t) => (
-          <NavLink
-            key={t.to}
-            to={t.to}
-            end={t.end}
-            className={({ isActive }) =>
-              cx(
-                'flex-1 flex flex-col items-center gap-0.5 py-3 text-[11px] font-medium transition',
-                isActive ? 'text-brand-soft' : 'text-ink-muted'
-              )
-            }
-          >
-            <span className="text-lg leading-none">{t.icon}</span>
-            <span className="flex items-center gap-1">
-              {t.label}
-              {t.to === '/app' && pendingGateEvents.length > 0 && (
-                <span className="h-1.5 w-1.5 rounded-full bg-warn" />
-              )}
-            </span>
-          </NavLink>
-        ))}
-      </nav>
+        {lastSyncedAt && hasBroker && (
+          <p className="px-4 pt-2 pb-0 text-[11px] text-ink-muted">
+            Synced {relativeDay(lastSyncedAt)}
+          </p>
+        )}
 
-      <AddTradeFab />
-      <AddTradeFlow />
-      <DemoControls />
-    </div>
+        <main className="px-4 pt-3">
+          <Outlet />
+        </main>
+
+        {/* Bottom tab nav */}
+        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-canvas-card/90 backdrop-blur-md border-t border-line">
+          <div className="flex pb-safe">
+            {TABS.map(({ to, label, Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  cx(
+                    'flex-1 flex flex-col items-center gap-1 pt-3 pb-2 relative focus-ring transition-all duration-150',
+                    isActive ? 'text-brand-soft' : 'text-ink-muted hover:text-ink-soft'
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className="relative">
+                      <Icon
+                        size={22}
+                        strokeWidth={isActive ? 2.5 : 1.75}
+                        className="transition-all duration-150"
+                      />
+                      {to === '/app' && pendingGateEvents.length > 0 && (
+                        <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-warn border border-canvas-card" />
+                      )}
+                    </span>
+                    <span className={cx('text-[10px] font-semibold tracking-wide transition-all duration-150')}>
+                      {label}
+                    </span>
+                    {isActive && (
+                      <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-brand" />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+        </nav>
+
+        <AddTradeFab />
+        <AddTradeFlow />
+        <DemoControls />
+      </div>
     </AddTradeProvider>
+  );
+}
+
+function PrismLogo() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden>
+      <polygon points="11,2 20,18 2,18" fill="none" stroke="#6366f1" strokeWidth="2" strokeLinejoin="round" />
+      <line x1="11" y1="2" x2="11" y2="18" stroke="#818cf8" strokeWidth="1.5" opacity="0.6" />
+      <line x1="11" y1="18" x2="6" y2="10" stroke="#818cf8" strokeWidth="1" opacity="0.4" />
+    </svg>
+  );
+}
+
+function SyncPill({
+  reloginNeeded,
+  hasBroker,
+  onClick,
+}: {
+  reloginNeeded: boolean;
+  hasBroker: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cx(
+        'flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-all duration-150 focus-ring',
+        reloginNeeded
+          ? 'bg-warn-muted text-warn border border-warn/20'
+          : hasBroker
+            ? 'bg-pos-muted text-pos border border-pos/20'
+            : 'bg-canvas-elevated text-ink-muted border border-line'
+      )}
+    >
+      {reloginNeeded ? (
+        <>
+          <RotateCcw size={11} strokeWidth={2.5} />
+          Re-login
+        </>
+      ) : hasBroker ? (
+        <>
+          <Wifi size={11} strokeWidth={2.5} />
+          Synced
+        </>
+      ) : (
+        <>
+          <WifiOff size={11} strokeWidth={2} />
+          No broker
+        </>
+      )}
+    </button>
   );
 }

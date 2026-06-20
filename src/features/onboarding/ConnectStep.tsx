@@ -52,7 +52,7 @@ export function ConnectStep() {
       </div>
 
       <div className="rounded-xl bg-canvas-raised border border-line p-3 text-xs text-ink-muted">
-        🔒 Your free plan includes <strong>one</strong> broker. Tokens are encrypted server-side and never
+        Your free plan includes <strong>one</strong> broker. Tokens are encrypted server-side and never
         stored on this device.
       </div>
 
@@ -130,7 +130,7 @@ function BrokerCard({
 function Point({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex gap-2">
-      <span className="text-pos mt-0.5">✓</span>
+      <svg className="shrink-0 mt-0.5 text-pos" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
       <span>{children}</span>
     </li>
   );

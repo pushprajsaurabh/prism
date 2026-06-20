@@ -4,6 +4,7 @@
  * user through each gap one at a time. Disappears once everything has a thesis.
  */
 import { useState } from 'react';
+import { PenLine } from 'lucide-react';
 import { useStore } from '@/state/store';
 import { cx } from '@/components/ui';
 import type { Position } from '@/types';
@@ -42,7 +43,7 @@ export function ThesisNudge() {
           'active:scale-[0.99] transition'
         )}
       >
-        <span className="text-base">✍️</span>
+        <PenLine size={15} className="text-brand-soft shrink-0" strokeWidth={2} />
         <span className="flex-1">
           <span className="text-sm font-semibold block leading-tight">
             {thesisGap.count} {plural(thesisGap.count, 'trade')} missing the "why"

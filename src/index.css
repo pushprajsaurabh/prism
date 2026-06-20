@@ -14,51 +14,88 @@ body,
 
 body {
   @apply bg-canvas text-ink-soft;
-  background: radial-gradient(1200px 600px at 50% -10%, #14181f 0%, #0b0d10 55%);
+  background: radial-gradient(ellipse 120% 60% at 50% -5%, #0d1020 0%, #080a0e 60%);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
   @apply border-line;
 }
 
-/* The phone-frame container that holds the PWA-style app */
+/* Phone-frame container — mobile-first, max-md width */
 .app-frame {
   @apply mx-auto w-full max-w-md min-h-screen relative;
 }
 
-/* numbers monospaced for that "financial truth" feel */
+/* Tabular numerics — "financial truth" feel */
 .tabular {
   font-variant-numeric: tabular-nums;
   @apply font-mono;
 }
 
-/* blurred teaser for locked paid surfaces (PRD §F7.3 — real blurred numbers) */
+/* Blurred teaser for locked paid surfaces (PRD §F7.3) */
 .blurred {
-  filter: blur(7px);
+  filter: blur(6px);
   user-select: none;
   pointer-events: none;
 }
 
-@keyframes shimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
-}
+/* Skeleton loading shimmer */
 .skeleton {
-  background: linear-gradient(90deg, #1a1d24 25%, #232831 50%, #1a1d24 75%);
+  background: linear-gradient(90deg, #141820 25%, #1e2535 50%, #141820 75%);
   background-size: 800px 100%;
-  animation: shimmer 1.4s infinite linear;
-  @apply rounded;
+  @apply rounded-xl animate-shimmer;
 }
 
+/* Suppress scrollbars in overflow-scroll areas */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-@keyframes slideUp {
-  from { transform: translateY(24px); opacity: 0.4; }
-  to { transform: translateY(0); opacity: 1; }
+/* Press scale for tappable surfaces */
+.pressable {
+  @apply transition-transform duration-100 active:scale-[0.975];
 }
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+
+/* Hairline card border — subtle glassmorphism edge */
+.card-border {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Safe-area-aware bottom padding (for real device notches / home indicator) */
+.pb-safe {
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+.mb-safe {
+  margin-bottom: max(0px, env(safe-area-inset-bottom));
+}
+
+/* Focus ring — accessible keyboard nav */
+.focus-ring {
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 focus-visible:ring-offset-1 focus-visible:ring-offset-canvas;
+}
+
+/* Gradient border on key cards */
+.gradient-border {
+  position: relative;
+}
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(99,102,241,0.3) 0%, rgba(99,102,241,0.05) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable { @apply transition-none; }
+  .animate-shimmer { animation: none; }
+  .animate-slideUp { animation: none; }
+  .animate-fadeIn { animation: none; }
 }

@@ -4,6 +4,7 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, AlertCircle, Lock, Download, RefreshCw, ExternalLink, Bell, FileText, Trash2, type LucideIcon } from 'lucide-react';
 import { useStore } from '@/state/store';
 import { entitlements } from '@/lib/entitlements';
 import { relativeDay, shortDate } from '@/lib/format';
@@ -26,14 +27,14 @@ export function Account() {
 
   return (
     <div className="pb-6">
-      <h1 className="text-2xl font-bold mt-3">You</h1>
+      <h1 className="text-xl font-bold mt-1 text-ink">Account</h1>
 
-      {/* subscription */}
+      {/* Subscription */}
       <Card className="mt-4">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-ink-muted uppercase tracking-wide">Plan</p>
-            <p className="text-lg font-bold capitalize">
+            <p className="text-[11px] uppercase tracking-widest text-ink-muted font-semibold mb-1">Plan</p>
+            <p className="text-lg font-bold text-ink capitalize">
               {subscription.tier === 'pro' ? `Pro · ${subscription.plan ?? 'monthly'}` : subscription.tier}
             </p>
           </div>
@@ -41,14 +42,18 @@ export function Account() {
             <Badge tone="brand">Day {subscription.trialDay}/{subscription.trialLengthDays}</Badge>
           )}
         </div>
+
         {subscription.tier === 'trial' && (
           <>
-            <div className="mt-3 h-1.5 rounded-full bg-canvas-raised overflow-hidden">
+            <div className="mt-3 h-1.5 rounded-full bg-canvas-elevated overflow-hidden">
               <div
-                className="h-full bg-brand"
+                className="h-full bg-brand rounded-full transition-all"
                 style={{ width: `${(subscription.trialDay / subscription.trialLengthDays) * 100}%` }}
               />
             </div>
+            <p className="text-[11px] text-ink-muted mt-2">
+              {subscription.trialLengthDays - subscription.trialDay} days remaining in your trial
+            </p>
             <Button full className="mt-4" onClick={() => navigate('/upgrade')}>
               See Pro plans
             </Button>
@@ -60,35 +65,37 @@ export function Account() {
           </Button>
         )}
         {subscription.tier === 'pro' && (
-          <p className="text-xs text-pos mt-2">✓ All features unlocked</p>
+          <div className="flex items-center gap-1.5 mt-2 text-xs text-pos font-medium">
+            <CheckCircle2 size={13} strokeWidth={2.5} />
+            All features unlocked
+          </div>
         )}
       </Card>
 
-      {/* broker connections */}
+      {/* Broker connections */}
       <SectionTitle>Broker connections</SectionTitle>
       <div className="space-y-2">
         {brokers.map((b) => {
           const stale = b.connectionHealth === 'relogin_needed' || b.connectionHealth === 'stale';
           return (
             <Card key={b.id}>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between mb-2">
                 <div>
-                  <p className="font-semibold capitalize">{b.label}</p>
+                  <p className="font-semibold text-ink capitalize">{b.label}</p>
                   <p className="text-xs text-ink-muted">{b.clientId}</p>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className={cx('h-2 w-2 rounded-full', stale ? 'bg-warn' : 'bg-pos')} />
-                  <span className={cx('text-xs font-semibold', stale ? 'text-warn' : 'text-pos')}>
-                    {stale ? 'Re-login needed' : 'Connected'}
-                  </span>
+                <div className={cx('flex items-center gap-1.5 text-xs font-semibold', stale ? 'text-warn' : 'text-pos')}>
+                  {stale ? <AlertCircle size={13} strokeWidth={2.5} /> : <CheckCircle2 size={13} strokeWidth={2.5} />}
+                  {stale ? 'Re-login needed' : 'Connected'}
                 </div>
               </div>
-              <p className="text-[11px] text-ink-muted mt-2">
+              <p className="text-[11px] text-ink-muted">
                 {b.lastSyncedAt ? `Last synced ${relativeDay(b.lastSyncedAt)}` : 'Never synced'}
                 {b.broker === 'dhan' && b.tokenExpiresAt ? ` · token expires ${shortDate(b.tokenExpiresAt)}` : ''}
               </p>
               {b.broker === 'zerodha' && stale && (
                 <Button full className="mt-3" onClick={handleRelogin}>
+                  <RefreshCw size={14} className="inline mr-1.5 -mt-0.5" />
                   {reloggingIn ? 'Opening Kite login…' : 'Sync Zerodha (1-tap re-login)'}
                 </Button>
               )}
@@ -105,66 +112,134 @@ export function Account() {
         ) : (
           <button
             onClick={() => navigate('/upgrade')}
-            className="w-full rounded-xl border border-dashed border-line py-3 text-sm text-ink-muted"
+            className="w-full rounded-xl border border-dashed border-line py-3.5 text-sm text-ink-muted hover:border-brand/30 transition-colors focus-ring"
           >
-            🔒 Second broker — <span className="text-brand-soft">unlock with Pro</span>
+            <Lock size={13} className="inline mr-1.5 -mt-0.5 text-brand-soft" />
+            Second broker —{' '}
+            <span className="text-brand-soft font-semibold">unlock with Pro</span>
           </button>
         )}
       </div>
 
-      {/* settings */}
+      {/* Notifications */}
       <SectionTitle>Notifications</SectionTitle>
       <Card className="divide-y divide-line">
-        <Toggle label="Pending journal reminders" sub="The product's spine — default on" defaultOn />
-        <Toggle label="Weekly digest (Sun 6 PM)" defaultOn />
-        <Toggle label="MTF interest milestones" defaultOn />
-        <Toggle label="Stale connection nudge" defaultOn />
+        <Toggle Icon={Bell} label="Pending journal reminders" sub="The product's spine — default on" defaultOn />
+        <Toggle Icon={Bell} label="Weekly digest (Sun 6 PM)" defaultOn />
+        <Toggle Icon={Bell} label="MTF interest milestones" defaultOn />
+        <Toggle Icon={Bell} label="Stale connection nudge" defaultOn />
       </Card>
 
+      {/* Your data */}
       <SectionTitle>Your data</SectionTitle>
       <Card>
-        <p className="text-sm">Your data is yours — export everything, free, forever.</p>
+        <p className="text-sm text-ink-soft">Your data is yours — export everything, free, forever.</p>
         <div className="grid grid-cols-2 gap-2 mt-3">
-          <Button variant="secondary">Export CSV</Button>
-          <Button variant="secondary">Export JSON</Button>
+          <Button variant="secondary" size="sm">
+            <Download size={13} className="inline mr-1.5 -mt-0.5" />
+            Export CSV
+          </Button>
+          <Button variant="secondary" size="sm">
+            <Download size={13} className="inline mr-1.5 -mt-0.5" />
+            Export JSON
+          </Button>
         </div>
       </Card>
 
-      <div className="mt-6 space-y-2">
-        <button onClick={() => navigate('/methodology')} className="w-full text-left text-sm text-ink-muted py-2">
-          Charges methodology →
-        </button>
-        <button onClick={reset} className="w-full text-left text-sm text-neg py-2">
-          Reset prototype (re-run onboarding)
-        </button>
+      {/* Links */}
+      <div className="mt-5 space-y-0.5">
+        <MenuRow
+          icon={<FileText size={15} className="text-ink-muted" />}
+          label="Charges methodology"
+          onClick={() => navigate('/methodology')}
+          chevron
+        />
+        <MenuRow
+          icon={<ExternalLink size={15} className="text-ink-muted" />}
+          label="Terms & Privacy"
+          chevron
+        />
+        <MenuRow
+          icon={<Trash2 size={15} className="text-neg" />}
+          label="Reset prototype"
+          labelClass="text-neg"
+          onClick={reset}
+        />
       </div>
 
-      <p className="text-center text-[11px] text-ink-muted mt-6">
-        Prism reflects your own data. It does not provide investment advice. India region · DPDP compliant.
+      <p className="text-center text-[11px] text-ink-subtle mt-6 leading-relaxed">
+        Prism reflects your own data. It does not provide investment advice.
+        <br />India region · DPDP compliant.
       </p>
     </div>
   );
 }
 
-function Toggle({ label, sub, defaultOn }: { label: string; sub?: string; defaultOn?: boolean }) {
+function Toggle({
+  Icon,
+  label,
+  sub,
+  defaultOn,
+}: {
+  Icon: LucideIcon;
+  label: string;
+  sub?: string;
+  defaultOn?: boolean;
+}) {
   const [on, setOn] = useState(!!defaultOn);
   return (
-    <div className="flex items-center justify-between py-3 first:pt-0 last:pb-0">
-      <div>
-        <p className="text-sm">{label}</p>
-        {sub && <p className="text-[11px] text-ink-muted">{sub}</p>}
+    <div className="flex items-center justify-between py-3.5 first:pt-0 last:pb-0">
+      <div className="flex items-start gap-3">
+        <Icon size={15} strokeWidth={1.75} className="text-ink-muted mt-0.5 shrink-0" />
+        <div>
+          <p className="text-sm text-ink-soft">{label}</p>
+          {sub && <p className="text-[11px] text-ink-muted mt-0.5">{sub}</p>}
+        </div>
       </div>
       <button
         onClick={() => setOn((o) => !o)}
-        className={cx('h-6 w-11 rounded-full transition relative', on ? 'bg-brand' : 'bg-canvas-raised')}
+        role="switch"
+        aria-checked={on}
+        className={cx(
+          'h-6 w-11 rounded-full transition-all duration-200 relative ml-3 shrink-0 focus-ring',
+          on ? 'bg-brand' : 'bg-canvas-elevated border border-line'
+        )}
       >
         <span
           className={cx(
-            'absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all',
+            'absolute top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-all duration-200',
             on ? 'left-[22px]' : 'left-0.5'
           )}
         />
       </button>
     </div>
+  );
+}
+
+function MenuRow({
+  icon,
+  label,
+  labelClass,
+  onClick,
+  chevron,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  labelClass?: string;
+  onClick?: () => void;
+  chevron?: boolean;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cx(
+        'w-full flex items-center gap-3 px-1 py-3.5 text-sm transition-colors focus-ring rounded-lg',
+        onClick ? 'hover:text-ink active:scale-[0.98]' : 'cursor-default'
+      )}
+    >
+      {icon}
+      <span className={cx('flex-1 text-left', labelClass ?? 'text-ink-muted')}>{label}</span>
+      {chevron && <span className="text-ink-subtle text-xs">→</span>}
+    </button>
   );
 }

@@ -1,6 +1,7 @@
 /** Trades page — Open / Closed tabs + NEEDS_REVIEW queue (PRD §F2.4). */
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AlertTriangle, Lock, Plus } from 'lucide-react';
 import { useStore } from '@/state/store';
 import { entitlements } from '@/lib/entitlements';
 import { Badge, Button, Card, cx } from '@/components/ui';
@@ -19,12 +20,13 @@ export function Trades() {
   if (openPositions.length === 0 && closedPositions.length === 0) {
     return (
       <div className="pb-4">
-        <h1 className="text-2xl font-bold mt-3">Trades</h1>
+        <h1 className="text-xl font-bold mt-1 text-ink">Trades</h1>
         <Card className="mt-6 text-center">
-          <p className="font-semibold">No trades logged yet</p>
-          <p className="text-sm text-ink-muted mt-1">Log a buy or sell and it'll show up here, open and closed.</p>
+          <p className="font-semibold text-ink">No trades logged yet</p>
+          <p className="text-sm text-ink-muted mt-1">Log a buy or sell and it'll show up here.</p>
           <Button full className="mt-4" onClick={() => openAddTrade({ mode: 'choose' })}>
-            ＋ Log a trade
+            <Plus size={14} className="inline mr-1.5 -mt-0.5" />
+            Log a trade
           </Button>
         </Card>
       </div>
@@ -41,39 +43,44 @@ export function Trades() {
 
   return (
     <div className="pb-4">
-      <div className="flex items-center justify-between mt-3">
-        <h1 className="text-2xl font-bold">Trades</h1>
-        <button onClick={() => openAddTrade({ mode: 'choose' })} className="text-sm text-brand-soft font-semibold">
-          ＋ Log a trade
+      <div className="flex items-center justify-between mt-1 mb-4">
+        <h1 className="text-xl font-bold text-ink">Trades</h1>
+        <button
+          onClick={() => openAddTrade({ mode: 'choose' })}
+          className="flex items-center gap-1.5 text-sm text-brand-soft font-semibold hover:text-brand transition-colors focus-ring rounded"
+        >
+          <Plus size={14} strokeWidth={2.5} />
+          Log trade
         </button>
       </div>
 
       {needsReview.length > 0 && (
-        <Card className="mt-4 border-warn/40 bg-warn/5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Badge tone="warn">Needs review</Badge>
-              <span className="text-sm font-semibold">{needsReview[0].symbol}</span>
+        <button className="w-full text-left mb-3" onClick={() => navigate('/import')}>
+          <Card accent="warn" className="flex items-start gap-3">
+            <AlertTriangle size={15} className="text-warn mt-0.5 shrink-0" />
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-0.5">
+                <Badge tone="warn">Needs review</Badge>
+                <span className="text-sm font-semibold text-ink-soft">{needsReview[0].symbol}</span>
+              </div>
+              <p className="text-xs text-ink-muted leading-snug">
+                Ambiguous change — import tradebook for exact fills.
+              </p>
             </div>
-            <button onClick={() => navigate('/import')} className="text-xs text-brand-soft font-semibold">
-              Import to fix →
-            </button>
-          </div>
-          <p className="text-xs text-ink-muted mt-2">
-            Both a buy and a sell may have happened while you were away — we won't guess the sequence. Import your
-            Console tradebook for the exact fills.
-          </p>
-        </Card>
+            <span className="text-xs text-brand-soft font-semibold shrink-0 mt-0.5">Import →</span>
+          </Card>
+        </button>
       )}
 
-      <div className="mt-4 flex gap-1 bg-canvas-raised rounded-xl p-1">
+      {/* Segment control */}
+      <div className="flex gap-1 bg-canvas-elevated rounded-xl p-1">
         {(['open', 'closed'] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
             className={cx(
-              'flex-1 rounded-lg py-2 text-sm font-semibold capitalize transition',
-              tab === t ? 'bg-brand text-white' : 'text-ink-muted'
+              'flex-1 rounded-lg py-2 text-sm font-semibold capitalize transition-all duration-150 focus-ring',
+              tab === t ? 'bg-brand text-white shadow-glow' : 'text-ink-muted hover:text-ink-soft'
             )}
           >
             {t} ({t === 'open' ? openPositions.length : closed.length})
@@ -81,7 +88,7 @@ export function Trades() {
         ))}
       </div>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-3 space-y-2">
         {tab === 'open' &&
           openPositions.map((p) => <PositionRow key={p.id} position={p} locked={!ent.charges} />)}
         {tab === 'closed' && (
@@ -92,26 +99,27 @@ export function Trades() {
             {ent.historyDays !== Infinity && (
               <button
                 onClick={() => navigate('/upgrade')}
-                className="w-full rounded-xl border border-dashed border-line py-4 text-sm text-ink-muted"
+                className="w-full rounded-xl border border-dashed border-line py-4 text-sm text-ink-muted hover:border-brand/30 transition-colors focus-ring"
               >
-                🔒 History beyond {ent.historyDays} days — <span className="text-brand-soft">unlock with Pro</span>
+                <Lock size={12} className="inline mr-1.5 -mt-0.5 text-brand-soft" />
+                History beyond {ent.historyDays} days —{' '}
+                <span className="text-brand-soft font-semibold">unlock with Pro</span>
               </button>
             )}
           </>
         )}
       </div>
 
-      {tab === 'closed' && ent.charges && (
-        <p className="text-center text-[11px] text-ink-muted mt-6">
-          Total true realized this window:{' '}
+      {tab === 'closed' && ent.charges && closed.length > 0 && (
+        <p className="text-center text-[11px] text-ink-subtle mt-6">
+          Total gross this window:{' '}
           {inr(
             closed.reduce((s, p) => {
               const exit = p.exitPrice ?? p.ltp;
               return s + (exit - p.avgPrice) * p.qty;
             }, 0),
             { sign: true }
-          )}{' '}
-          gross
+          )}
         </p>
       )}
     </div>

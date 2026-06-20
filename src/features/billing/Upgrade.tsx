@@ -8,6 +8,7 @@ import { useStore } from '@/state/store';
 import { createSubscription } from '@/api';
 import { chargesByCategory } from '@/lib/analytics';
 import { inr } from '@/lib/format';
+import { Check, ChevronLeft, Gem } from 'lucide-react';
 import { Badge, Button, Card, Sheet, cx } from '@/components/ui';
 
 export function Upgrade() {
@@ -32,7 +33,9 @@ export function Upgrade() {
 
   return (
     <div className="pb-8">
-      <button onClick={() => navigate(-1)} className="text-sm text-ink-muted mt-3">← Back</button>
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-ink-muted mt-3 hover:text-ink-soft transition-colors focus-ring rounded">
+        <ChevronLeft size={14} />Back
+      </button>
 
       {/* value evidence */}
       <div className="mt-4 text-center">
@@ -73,7 +76,10 @@ export function Upgrade() {
       <Card className="mt-3 bg-brand/5 border-brand/30">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-sm font-semibold">🪙 Founding member</p>
+            <div className="flex items-center gap-1.5">
+            <Gem size={14} className="text-brand-soft" />
+            <p className="text-sm font-semibold text-ink">Founding member</p>
+          </div>
             <p className="text-xs text-ink-muted">First 500 · annual locked at ₹1,999 for life</p>
           </div>
           <Badge tone="brand">312 left</Badge>
@@ -91,9 +97,9 @@ export function Upgrade() {
             'Unlimited history + 2nd broker',
             'CSV & contract-note reconciliation',
           ].map((f) => (
-            <li key={f} className="flex gap-2">
-              <span className="text-pos">✓</span>
-              <span>{f}</span>
+            <li key={f} className="flex items-start gap-2.5">
+              <Check size={14} className="text-pos mt-0.5 shrink-0" strokeWidth={2.5} />
+              <span className="text-ink-soft">{f}</span>
             </li>
           ))}
         </ul>

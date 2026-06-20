@@ -7,6 +7,7 @@ import { useState } from 'react';
 import type { Position } from '@/types';
 import { computeCharges, computeTruePnl } from '@/lib/charges';
 import { inr, pnlColor, pct } from '@/lib/format';
+import { Lock } from 'lucide-react';
 import { Badge, Card, EstimateTag, cx } from './ui';
 import { ChargeBreakdownSheet } from './ChargeBreakdownSheet';
 
@@ -87,7 +88,7 @@ export function TrueCostCard({
 
       {/* breakeven strip */}
       {!locked && (
-        <div className="mt-3 rounded-xl bg-canvas-raised px-3 py-2.5 flex items-center justify-between">
+        <div className="mt-3 rounded-xl bg-canvas-elevated border border-line/60 px-3 py-2.5 flex items-center justify-between">
           <div>
             <p className="text-[11px] uppercase tracking-wide text-ink-muted">Breakeven price</p>
             <p className="tabular text-sm font-semibold">{inr(truth.breakeven, { decimals: 1 })}</p>
@@ -119,9 +120,10 @@ export function TrueCostCard({
       {locked && (
         <button
           onClick={onUpgrade}
-          className="mt-3 w-full rounded-xl bg-brand/15 text-brand-soft text-sm font-semibold py-2.5"
+          className="mt-3 w-full rounded-xl bg-brand/10 border border-brand/20 text-brand-soft text-sm font-semibold py-2.5 flex items-center justify-center gap-2 hover:bg-brand/15 transition-colors focus-ring"
         >
-          🔒 Unlock true P&L
+          <Lock size={13} strokeWidth={2.5} />
+          Unlock true P&L
         </button>
       )}
 

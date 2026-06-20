@@ -7,6 +7,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useStore } from '@/state/store';
 import { entitlements } from '@/lib/entitlements';
 import { TrueCostCard } from '@/components/TrueCostCard';
+import { PenLine, Lock, ChevronLeft } from 'lucide-react';
 import { Badge, Button, Card, SectionTitle } from '@/components/ui';
 import { inr, shortDate } from '@/lib/format';
 import { PostMortemCard } from '@/features/coach/PostMortemCard';
@@ -37,7 +38,9 @@ export function PositionDetail() {
 
   return (
     <div className="pb-6">
-      <button onClick={() => navigate(-1)} className="text-sm text-ink-muted mt-3">← Back</button>
+      <button onClick={() => navigate(-1)} className="flex items-center gap-1 text-sm text-ink-muted mt-3 hover:text-ink-soft transition-colors focus-ring rounded">
+        <ChevronLeft size={14} />Back
+      </button>
 
       <div className="flex items-center gap-2 mt-3">
         <h1 className="text-2xl font-bold">{position.symbol}</h1>
@@ -64,18 +67,18 @@ export function PositionDetail() {
 
       {/* thesis-missing prompt (ask #4) */}
       {(needsThesis || needsReflection) && (
-        <Card className="mt-4 border-brand/30 bg-brand/10" onClick={() => setThesisOpen(true)}>
-          <div className="flex items-center gap-2">
-            <span>✍️</span>
+        <Card accent="brand" className="mt-4" onClick={() => setThesisOpen(true)}>
+          <div className="flex items-center gap-3">
+            <PenLine size={15} className="text-brand-soft shrink-0" strokeWidth={2} />
             <div className="flex-1">
-              <p className="text-sm font-semibold">
+              <p className="text-sm font-semibold text-ink">
                 {needsThesis ? 'This trade has no thesis yet' : 'No exit reflection yet'}
               </p>
-              <p className="text-[11px] text-ink-muted">
+              <p className="text-[11px] text-ink-muted mt-0.5">
                 Add the "why" in 20 seconds — it sharpens your coaching.
               </p>
             </div>
-            <span className="text-brand-soft text-sm font-semibold">Add →</span>
+            <span className="text-brand-soft text-sm font-semibold shrink-0">Add →</span>
           </div>
         </Card>
       )}
@@ -143,11 +146,12 @@ export function PositionDetail() {
             <PostMortemCard position={position} />
           ) : (
             <Card className="text-center" onClick={() => navigate('/upgrade')}>
-              <p className="text-sm blurred">
+              <p className="text-sm blurred mb-3">
                 This is your 3rd social-media-sourced loss. The pattern is not three coincidences…
               </p>
-              <Button variant="secondary" className="mt-3" onClick={() => navigate('/upgrade')}>
-                🔒 Unlock AI coaching
+              <Button variant="secondary" size="sm" onClick={() => navigate('/upgrade')}>
+                <Lock size={12} className="inline mr-1.5 -mt-0.5" />
+                Unlock AI coaching
               </Button>
             </Card>
           )}
